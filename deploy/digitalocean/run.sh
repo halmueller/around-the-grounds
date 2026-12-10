@@ -68,13 +68,19 @@ QUEUE_LOCK="${QUEUE_LOCK:-/tmp/freshies-queue.lock}"
 QUEUE_WAIT="${QUEUE_WAIT:-1500}"
 
 echo "$(now) $SITE_KEY: starting refresh into $WEB_ROOT"
+# data.json's modification time in nanoseconds, or nothing if it is missing.
+# Compared before and after the run rather than with `-nt`, which bash before
+# 5.1 (macOS /bin/bash is 3.2) compares in whole seconds.
+data_mtime() {
+    python3 -c 'import os, sys; print(os.stat(sys.argv[1]).st_mtime_ns)' \
+        "$WEB_ROOT/data.json" 2>/dev/null
+}
+before=$(data_mtime)
 # -n: if this site's previous run is still going, skip this one rather than
 # pile up (exit 75). --no-sync: never change the environment from cron; run
 # `uv sync` after pulls. timeout: a hung scrape would hold the queue lock and
 # block every site (exit 124). A normal run takes a few minutes. --foreground
 # keeps Ctrl-C working when this is run by hand.
-started=$(mktemp)
-trap 'rm -f "$started"' EXIT
 flock -n -E 75 "$LOCK_FILE" \
     flock -w "$QUEUE_WAIT" -E 75 "$QUEUE_LOCK" \
     timeout --foreground -k 30 "${RUN_TIMEOUT:-900}" \
@@ -86,7 +92,7 @@ status=$?
 # published anything.
 published=""
 if { [ "$status" = 0 ] || [ "$status" = 2 ]; } \
-    && [ "$WEB_ROOT/data.json" -nt "$started" ]; then
+    && after=$(data_mtime) && [ "$after" != "$before" ]; then
     published=yes
 fi
 # Exit codes: 0 clean, 2 some venues failed (site still published),
