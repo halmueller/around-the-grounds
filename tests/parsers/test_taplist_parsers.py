@@ -485,26 +485,30 @@ class TestHtmlTaplistVenues:
             CONFIGS["old_stove_gardens"],
         )
         by_name = {e.name: e for e in entries}
-        # The style leads the description line ("Style. 5.4% ABV, 25+ IBU").
+        assert len(entries) == 26
+        # The style follows the numbers ("4.5% ABV, 25+ IBU. Style $9.25"),
+        # and the price is dropped.
         assert by_name["DOLCITA FRESH HOP"] == TapEntry(
-            "DOLCITA FRESH HOP", style="West Coast Pilsner", abv="5.4%"
+            "DOLCITA FRESH HOP", style="West Coast Pilsner", abv="4.5%"
         )
-        assert by_name["THE CLAW"].style == "Smoked Märzen"
+        assert by_name["BLACK CURRANT SOUR"].style == "Fruited Sour"
         assert by_name["2025 CASTAWAY"].style == "Barrel Aged Barley Wine"
-        # Cocktail sections are skipped.
+        # A cider has no IBU; its style line names the cidery.
+        assert by_name["CRANBERRY CIDER"].style == "Tieton Cider Works"
+        # Cocktail, wine, lemonade, and non-alcoholic sections are skipped.
         assert "BOOZY SPICED APPLE CIDER" not in by_name
+        assert "SAUVIGNON BLANC" not in by_name
+        assert "Hop Water" not in by_name
         venue = _SITE_VENUES["old-stove-gardens-taps"]
         events = build_listings(venue, entries, "html", LOGGER)
         assert [(e.category, e.title) for e in events] == [
-            ("festbier", "FESTBIER"),
-            ("festbier", "THE CLAW"),
-            ("winter", "2025 CASTAWAY"),  # barrel-aged barleywine
             ("fresh-hop", "DOLCITA FRESH HOP"),
-            ("fresh-hop", "MOSAIC FRESH HOP"),
-            ("fresh-hop", "CITRA FRESH HOP"),
-            ("pumpkin", "PUMPKIN ALE"),
-            ("pumpkin", "SPICED PUMPKIN CIDER"),
-            ("winter", "SPICED PUMPKIN CIDER"),
+            ("winter", "POLAR-RYE'ZD"),  # Winter IPA
+            ("winter", "2025 CASTAWAY"),  # barrel-aged barleywine
+            ("winter", "NITRO CASTAWAY"),
+            ("winter", "2026 CASTAWAY"),
+            ("winter", "AGONY OF DA FEET"),  # imperial stout
+            ("winter", "2026 QUIET EON"),
         ]
 
     def test_growler_guys(self, html_fixtures_dir: Path) -> None:
