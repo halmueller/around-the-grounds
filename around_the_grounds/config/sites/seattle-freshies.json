@@ -938,6 +938,27 @@
       }
     },
     {
+      "key": "slu-bru-taps",
+      "name": "SLU BRU (South Lake Union)",
+      "url": "https://slubru.com/drinks/",
+      "source_type": "html-taplist",
+      "parser_config": {
+        "note": "Beer and cider come first, then wine in its own section. Often only the description says what a beer is ('Carve with Care' is a pumpkin ale), so the whole item is matched; winter_exclude keeps an Oktoberfest cider described as 'festive' off the winter list. The site's firewall refuses some browser User-Agents but accepts the scraper's own.",
+        "item": "li.drinks--item",
+        "name": ".drinks--name",
+        "brewery": ".drinks--brewery",
+        "abv": ".drinks--attribute",
+        "match_whole_item": true,
+        "exclude_sections": [
+          "\\bwine\\b"
+        ],
+        "winter_exclude": [
+          "^\\s*oktoberfest\\b"
+        ],
+        "venue_type": "taproom"
+      }
+    },
+    {
       "key": "sound-to-summit-everett-taps",
       "name": "Sound to Summit Brewing (Everett)",
       "url": "https://www.sound2summit.com/everett",

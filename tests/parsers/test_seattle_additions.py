@@ -1,8 +1,8 @@
 """Tests for the venues added on 2026-10-01 (pages and API responses saved
 that day; Ridgecrest's sheet and the Maize & Barley and TeKu Tavern Square
-Online categories on 2026-10-10; The Crown's page on 2026-10-11): the Menu
-Tools, TapHunter, and Square Online parsers,
-html-taplist's ``source_url`` / ``json_html_key`` options, and the venue
+Online categories on 2026-10-10; The Crown's page on 2026-10-11; SLU BRU's
+drinks page on 2026-12-22): the Menu Tools, TapHunter, and Square Online
+parsers, html-taplist's ``source_url`` / ``json_html_key`` options, and the venue
 configs that use existing parsers."""
 
 import json
@@ -237,6 +237,22 @@ class TestHtmlTaplistSources:
                 "festbier",
                 "Dru Bru Snoqualmie Pass, WA · 5.6%",
             ],
+        ]
+
+    def test_slu_bru_descriptions_match_and_wine_is_skipped(
+        self, html_fixtures_dir: Path
+    ) -> None:
+        venue = VENUES["slu-bru-taps"]
+        html = (html_fixtures_dir / "taplist_slu_bru.html").read_text()
+        entries = parse_html_taplist(html, venue.parser_config or {})
+        assert len(entries) == 15  # six wines follow in their own section
+        assert not [e for e in entries if "Winery" in (e.brewery or "")]
+        assert summary(build_listings(venue, entries, "html", LOGGER)) == [
+            ["Jolly Roger Winter Ale", "winter", "Rooftop Brewing · 9.5%"],
+            # Only its description says pumpkin.
+            ["Carve with Care", "pumpkin", "Ladd & Lass Brewing · 5.5%"],
+            # Described as "festive", but not a winter cider.
+            ["Oktoberfest Cider", "festbier", "Channel Marker Cider · 6%"],
         ]
 
 
