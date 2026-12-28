@@ -711,6 +711,20 @@
       }
     },
     {
+      "key": "olafs-taps",
+      "name": "Olaf's (Ballard)",
+      "url": "https://www.olafsballard.com/drinks",
+      "source_type": "html-taplist",
+      "parser_config": {
+        "note": "A Wix page with two repeaters of beers: Rotating Draught (what is pouring) and On Deck (not tapped yet). The selectors are the Wix component ids of the first one, so On Deck beers are left out; a redesign that changes the ids shows up as an empty tap list. Cider shares the list.",
+        "item": ".comp-kwioe7pe1",
+        "brewery": ".comp-kwioqoqt",
+        "name": ".comp-ky9hjlag",
+        "abv": ".comp-ky9ho8p7",
+        "venue_type": "taproom"
+      }
+    },
+    {
       "key": "old-stove-pike-place-taps",
       "name": "Old Stove Brewing (Pike Place)",
       "url": "https://www.oldstove.com/pikeplace",

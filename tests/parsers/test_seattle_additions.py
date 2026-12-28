@@ -1,7 +1,7 @@
 """Tests for the venues added on 2026-10-01 (pages and API responses saved
 that day; Ridgecrest's sheet and the Maize & Barley and TeKu Tavern Square
 Online categories on 2026-10-10; The Crown's page on 2026-10-11; SLU BRU's
-drinks page on 2026-12-22): the Menu Tools, TapHunter, and Square Online
+drinks page on 2026-12-22; Olaf's on 2026-12-28): the Menu Tools, TapHunter, and Square Online
 parsers, html-taplist's ``source_url`` / ``json_html_key`` options, and the venue
 configs that use existing parsers."""
 
@@ -253,6 +253,24 @@ class TestHtmlTaplistSources:
             ["Carve with Care", "pumpkin", "Ladd & Lass Brewing · 5.5%"],
             # Described as "festive", but not a winter cider.
             ["Oktoberfest Cider", "festbier", "Channel Marker Cider · 6%"],
+        ]
+
+    def test_olafs_lists_what_is_pouring_not_on_deck(
+        self, html_fixtures_dir: Path
+    ) -> None:
+        venue = VENUES["olafs-taps"]
+        html = (html_fixtures_dir / "taplist_olafs.html").read_text()
+        assert "Overstory BA Imperial Stout" in html  # on deck
+        entries = parse_html_taplist(html, venue.parser_config or {})
+        assert len(entries) == 11
+        assert summary(build_listings(venue, entries, "html", LOGGER)) == [
+            ["Jolly Roger BA Winter Ale", "winter", "Maritime Brewing · 10.5%"],
+            ["Bi Frost Winter Ale", "winter", "Elysian Brewing · 8.3%"],
+            [
+                "No Presents For Christmas IPA",
+                "winter",
+                "Holy Mountain Brewing · 6.7%",
+            ],
         ]
 
 

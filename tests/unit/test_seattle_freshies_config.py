@@ -62,6 +62,7 @@ def test_bottle_shops_and_taprooms_are_typed(site: SiteConfig) -> None:
         "growler-guys-taps",
         "latona-pub-taps",
         "maize-and-barley-taps",
+        "olafs-taps",
         "pine-box-taps",
         "prost-phinney-taps",
         "prost-west-seattle-taps",
